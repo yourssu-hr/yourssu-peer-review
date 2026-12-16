@@ -23,6 +23,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
 <style>
@@ -159,6 +160,9 @@ h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spaci
 .stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
 .stat span{padding:8px 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:600}
 .stat .ok{background:var(--blue2);color:var(--deep)}
+.fbtn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:12px;min-height:44px;cursor:pointer}
+.fbtn.on{background:var(--blue);border-color:var(--blue);color:var(--onb)}
+.chipst.part{background:var(--bg);color:var(--deep);border:1.5px solid var(--lav)}
 .chipst{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;background:var(--blue2);color:var(--deep)}
 .chipst b{font-weight:700}
 .chipst.no{background:var(--bg);color:var(--mute);border:1.5px dashed var(--line)}
@@ -215,16 +219,21 @@ h2{margin:0 0 4px}
 .tbox{padding:18px}
 .mlist{gap:8px}
 .lock h1{margin:8px 0 10px}
+.gbtn{min-height:44px;margin-top:20px;display:flex}
+.inapp{background:#fff4e5;border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;color:var(--ink);line-height:1.6}
+.inapp p{margin:4px 0 10px;color:var(--sub)}
+.inbtn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;text-decoration:none}
+.who2{font-size:15px;color:var(--sub);margin:16px 0 0}
 </style>
 <script>
 
 const TEAMS=[
- {n:"YOURSSU Lead / Vice Lead",m:[["Mocha","모카","Head Lead"],["Ren","렌","Head Vice Lead"]]},
+ {n:"Head Lead",m:[["Mocha","모카","Head Lead"],["Ren","렌","Head Vice Lead"]]},
  {n:"HR",m:[["Darin","다린","Lead"],["Newy","뉴이","Vice Lead"],["Day","데이",""],["Happy","해피",""],["Hazel","헤이즐",""],["Lyla","라일라",""]]},
  {n:"Legal",m:[["Zeze","제제","Lead"],["Eve","이브","Vice Lead"],["Summer","써머",""],["Sei","세이",""],["Nell","넬",""],["Kong","콩",""]]},
  {n:"Marketing",m:[["Selena","셀레나","Lead"],["Lindy","린디","Vice Lead"],["Meow","뮤",""],["Andy","앤디",""],["Dean","딘",""],["Doki","도키",""],["Autumn","어텀",""],["Mei","메이",""],["Oki","오키",""]]},
  {n:"PM",m:[["Ralph","랄프","Lead"],["Twince","트윈스","Vice Lead"],["Glen","글렌",""],["GaengA","갱아",""],["Kiko","키코",""],["Roro","로로",""],["Ian","이안",""],["Taka","타카",""],["Ori","오리",""],["Julian","줄리안",""],["Dona","도나",""],["Piki","피키",""],["Xena","제나",""]]},
- {n:"Product Design",m:[["Nahtty","나띠","Lead"],["Emily","에밀리",""],["Kitty","키티",""],["Gyub","귭",""]]},
+ {n:"Design",m:[["Nahtty","나띠","Lead"],["Emily","에밀리",""],["Kitty","키티",""],["Gyub","귭",""]]},
  {n:"iOS",m:[["Free","프리","Lead"],["Miles","마일스","Vice Lead"],["Mai","마이",""],["Sereal","시리얼",""],["Sobo","소보",""],["Sony","소니",""],["Heisenberg","하이젠버그",""],["Flint","플린트",""]]},
  {n:"Android",m:[["Campo","캄포","Lead"],["Molly","몰리","Vice Lead"],["Wes","웨스",""],["Jerry","제리",""],["Hyuk","혁",""],["Luka","루카",""],["Nana","나나",""],["Shu","슈",""],["Bagel","베이글",""],["Daniel","다니엘",""]]},
  {n:"Frontend",m:[["Feca","페카","Lead"],["EATSTEAK","잇스테이크","Vice Lead"],["Juun","쭌",""],["Hyuns","현스",""],["Twince","트윈스",""],["Enji","엔지",""],["Ivo","이보",""],["Wani","와니",""]]},
@@ -291,7 +300,7 @@ const rep=document.getElementById("rep");
 
 const CV=[["Active Ownership","스스로 만드는 기회, 주도적인 실행"],["Deep Immersion","끝까지 파고드는 집요한 몰입"],["Mutual Growth","서로가 동력이 되는 유기적인 성장"]];
 const QL=["주도성","도전정신","실행력","책임감","본질적 사고","분석력","탐색 능력","메타적 몰입","조직적 사고","피드백 제공","피드백 수용","소통·시너지"];
-const R={st:"loading",recs:[],sample:false,sel:null,view:"term",term:"",me:null,busy:false};
+const R={st:"loading",recs:[],sample:false,sel:null,tab:(()=>{try{return localStorage.getItem("pr_tab")||"people"}catch(e){return"people"}})(),flt:"all",view:"term",term:"",me:null,busy:false,sess:null};
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const roster=()=>{const m={};TEAMS.forEach(t=>t.m.forEach(([n,k])=>{(m[n]=m[n]||{n,k,teams:[]}).teams.push(t.n)}));return m};
 function sampleRecs(){let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,pick=(a,w)=>a[Math.floor(Math.min(.999,rnd()**(w||1))*a.length)];
@@ -313,20 +322,26 @@ const f1=x=>x?x.toFixed(1):"–";
 const bars=(rows,max,lab)=>rows.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><span class="track"><i style="width:${max?v/max*100:0}%"></i></span><span class="num">${lab(v)}</span></div>`).join("");
 function head(){const n=recs().length,ps=people(),byN={};recs().forEach(r=>byN[r.target]=(byN[r.target]||0)+1);
  return `<div class="rhead"><div><div class="kicker">HR 전용</div><h1 style="margin:0">피어리뷰 리포트</h1></div>
- <div class="rtools"><button class="back" data-exit style="margin:0">처음으로</button><button class="tosurvey upl" data-refresh>새로고침</button><select id="pick" class="sel" aria-label="팀원 선택"><option value="">전체 현황</option>${TEAMS.concat(R.sample?[{n:"샘플팀",m:Object.keys(ps).map(x=>[x])}]:[]).map(t=>`<optgroup label="${esc(t.n)}">${t.m.map(([m])=>`<option value="${esc(m)}" ${R.sel===m?"selected":""}>${esc(m)} (${byN[m]||0})</option>`).join("")}</optgroup>`).join("")}</select></div></div>
+ <div class="rtools"><button class="back" data-exit style="margin:0">로그아웃</button><select id="tab" class="sel" aria-label="보기 선택">${TABS.map(([k,l])=>`<option value="${k}" ${R.tab===k&&!R.sel?"selected":""}>${l}</option>`).join("")}</select></div></div>
  ${R.sample?`<p class="banner">${R.keyErr?esc(R.keyErr):"지금은 <b>샘플 데이터</b>예요. 오른쪽 위에 <b>HR 암호</b>를 넣으면 구글 시트에 쌓인 응답을 바로 불러와요."}</p>`:`<p class="banner">${R.live?"실시간 · ":""}응답 ${n}건 · 평가받은 팀원 ${Object.keys(byN).length}명${R.at?" · "+esc(R.at)+" 기준":""}</p>`}`}
+const TABS=[["people","개인 리포트"],["notes","HR팀에게 온 의견"],["status","설문 제출 현황"]];
+// 한 사람이 내야 하는 설문 수. 지금은 매칭 전이라 임의로 4~7건을 줘요. 매칭 시트가 정해지면 그 숫자로 바꿔요.
+function quota(m){let h=0;for(const c of m)h=(h*31+c.charCodeAt(0))%9973;return 4+h%4}
 function status(){const W=R.writers||{},seen={},all=[];TEAMS.forEach(t=>t.m.forEach(([m])=>{if(!seen[m]){seen[m]=1;all.push(m)}}));
- const done=all.filter(m=>W[m]),miss=all.filter(m=>!W[m]);
- return `<section class="sec"><h3>설문 제출 현황</h3><div class="stat"><span class="ok">제출 ${done.length}명</span><span>미제출 ${miss.length}명</span><span>전체 ${all.length}명</span>${R.unknown?`<span>코드 확인 안 되는 응답 ${R.unknown}건</span>`:""}</div>
- <div class="teams">${TEAMS.map(t=>`<div class="tbox"><h4>${esc(t.n)} <span class="hint" style="font-weight:600">${t.m.filter(([m])=>W[m]).length}/${t.m.length}</span></h4><div class="mlist">${t.m.map(([m])=>W[m]?`<span class="chipst">${esc(m)} <b>${W[m]}건</b></span>`:`<span class="chipst no">${esc(m)} 미제출</span>`).join("")}</div></div>`).join("")}</div>
- ${miss.length?`<p class="missing"><b>미제출 명단</b><br>${miss.map(esc).join(", ")}</p>`:""}</section>`}
+ const ok=m=>(W[m]||0)>=quota(m),done=all.filter(ok),miss=all.filter(m=>!ok(m)),f=R.flt||"all",show=m=>f==="all"||(f==="done"?ok(m):!ok(m));
+ const fb=(k,l,n)=>`<button class="fbtn${f===k?" on":""}" data-flt="${k}">${l} ${n}명</button>`;
+ const teams=TEAMS.map(t=>({n:t.n,m:t.m.filter(([m])=>show(m))})).filter(t=>t.m.length);
+ return `<section class="sec"><h3>설문 제출 현황</h3><div class="stat">${fb("all","전체",all.length)}${fb("done","제출",done.length)}${fb("miss","미제출",miss.length)}${R.unknown?`<span>명단에 없는 작성자 응답 ${R.unknown}건</span>`:""}</div>
+ ${teams.length?`<div class="teams">${teams.map(t=>`<div class="tbox"><h4>${esc(t.n)}</h4><div class="mlist">${t.m.map(([m])=>{const n=W[m]||0,q=quota(m);return `<span class="chipst${n>=q?"":n?" part":" no"}">${esc(m)} <b>${n}/${q}</b></span>`}).join("")}</div></div>`).join("")}</div>`:`<p class="hint">해당하는 팀원이 없어요.</p>`}
+ ${f!=="done"&&miss.length?`<p class="missing"><b>미제출 명단</b> (아예 안 냈거나 덜 낸 사람)<br>${miss.map(m=>esc(m)+" "+(W[m]||0)+"/"+quota(m)).join(", ")}</p>`:""}</section>`}
 function overview(){const byN={};recs().forEach(r=>byN[r.target]=(byN[r.target]||0)+1);const ps=people();
  const groups=R.sample?[{n:"샘플팀",m:Object.keys(ps).map(x=>[x])}]:TEAMS;const notes=recs().map(r=>(r.hrNote||"").trim()).filter(Boolean);
- return `${status()}<section class="sec"><h3>팀원별 응답 수</h3><div class="teams">${groups.map(t=>`<div class="tbox"><h4>${esc(t.n)}</h4><div class="mlist">${t.m.map(([m])=>`<button class="mbtn" data-m="${esc(m)}" ${byN[m]?"":"disabled"}><span>${esc(m)}</span><b>${byN[m]||0}</b></button>`).join("")}</div></div>`).join("")}</div></section>
- <section class="sec"><h3>HR팀에게 온 의견 ${notes.length}건</h3>${notes.length?`<div class="quotes">${notes.map(x=>`<div class="q">${esc(x)}</div>`).join("")}</div>`:`<p class="hint">아직 없어요.</p>`}</section>`}
+ if(R.tab==="status")return status();
+ if(R.tab==="notes")return `<section class="sec"><h3>HR팀에게 온 의견 ${notes.length}건</h3>${notes.length?`<div class="quotes">${notes.map(x=>`<div class="q">${esc(x)}</div>`).join("")}</div>`:`<p class="hint">아직 없어요.</p>`}</section>`;
+ return `<section class="sec"><h3>개인 리포트</h3><p class="hint">이름을 누르면 그 사람이 받은 리포트가 열려요. 숫자는 받은 응답 수예요.</p><div class="teams">${groups.map(t=>`<div class="tbox"><h4>${esc(t.n)}</h4><div class="mlist">${t.m.map(([m])=>`<button class="mbtn" data-m="${esc(m)}" ${byN[m]?"":"disabled"}><span>${esc(m)}</span><b>${byN[m]||0}</b></button>`).join("")}</div></div>`).join("")}</div></section>`}
 function report(nick){const a=agg(nick),p=people()[nick]||{n:nick,k:"",teams:[]};const P=palOf(a.topKw),c=P.d,t=titleOf(a.topKw,a.topSk);
  const qs=(arr,label)=>`<section class="sec"><h3>${label}</h3>${arr.length?`<div class="quotes">${arr.map(x=>`<div class="q">${esc(x)}</div>`).join("")}</div>`:`<p class="hint">아직 없어요.</p>`}</section>`;
- return `<div style="--pc:${c}">${R.me?`<div class="mebar" data-html2canvas-ignore><button class="back" data-out>← 다른 코드로 보기</button><button class="pdfbtn" data-pdf ${R.busy?"disabled":""}>${R.busy?"PDF 만드는 중…":"PDF 다운로드"}</button></div>`:`<button class="back" data-back>← 전체 현황</button>`}
+ return `<div style="--pc:${c}">${R.me?`<div class="mebar" data-html2canvas-ignore><button class="back" data-out>← 로그아웃</button><button class="pdfbtn" data-pdf ${R.busy?"disabled":""}>${R.busy?"PDF 만드는 중…":"PDF 다운로드"}</button></div>`:`<button class="back" data-back>← 개인 리포트</button>`}
  <section class="hero"><div>${card(a.topKw,a.topSk,esc(nick),esc(t),"",(a.kw.find(([k])=>k!==a.topKw&&KW.includes(k))||[])[0])}</div><div><div class="kicker">${esc(R.term||"26-2")} YOURSSU PEER-REVIEW</div><div class="nick">${esc(nick)}</div><div class="kicker">${esc(p.teams.join(" · "))}${p.k?" · "+esc(p.k):""}</div>
  <p class="hint" style="margin-top:14px">동료 ${a.n}명이 고른 키워드로 만든 칭호예요.</p>
  <div class="mini2">${a.kw.slice(0,3).concat(a.sk.slice(0,3)).map(([k])=>`<span>${esc(k)}</span>`).join("")}</div></div></section>
@@ -341,34 +356,47 @@ function radar(cv,c){const cx=180,cy=170,R=118,A=[-90,30,150].map(d=>d*Math.PI/1
  ${[[180,26,0],[276,330,1],[84,330,2]].map(([x,y,i])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${CV[i][0]} <tspan font-weight="800" fill="${c}">${f1(cv[i])}</tspan></text>`).join("")}</svg>`}
 function termPage(){return `<div class="lock"><div class="kicker">YOURSSU PEER-REVIEW</div><h1>피어리뷰 결과</h1><p class="hint">결과를 볼 학기를 골라주세요.</p>
  <div class="terms"><button class="term" data-term="26-2">26-2<small>결과 보기 →</small></button><button class="term" disabled>다음 학기<small>추후 업데이트 예정</small></button></div></div>`}
-function codePage(){const ld=R.st==="loading";return `<div class="lock"><button class="back" data-toterm>← 학기 다시 고르기</button><div class="kicker">${esc(R.term)} YOURSSU PEER-REVIEW</div><h1>내 코드를 입력해주세요</h1><p class="hint">설문할 때 쓴 네 자리 코드예요. 내 결과만 볼 수 있어요.</p>
- <form data-codef><input id="pcode" class="sel codein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0000" aria-label="내 코드" ${ld?"disabled":""}><button class="tosurvey upl go" ${ld?"disabled":""}>${ld?"확인 중…":"결과 보기"}</button></form>${R.keyErr?`<p class="err">${esc(R.keyErr)}</p>`:""}
-</div>`}
+function loginPage(){const ld=R.st==="loading";return `<div class="lock"><button class="back" data-toterm>← 학기 다시 고르기</button><div class="kicker">${esc(R.term)} YOURSSU PEER-REVIEW</div><h1>구글 계정으로 로그인해주세요</h1><p class="hint">유어슈 계정(닉네임.urssu@gmail.com)으로 로그인하면 내 결과만 볼 수 있어요.</p>
+ ${inappBox()}<div id="gbtn" class="gbtn"></div>${ld?`<p class="hint" style="margin-top:12px">확인 중…</p>`:""}${R.keyErr?`<p class="err">${esc(R.keyErr)}</p>`:""}</div>`}
 function draw(){
  if(R.me){rep.innerHTML=`<div class="rep" id="mine">${report(R.me)}</div>`;window.scrollTo(0,0);return}
- if(!R.live){rep.innerHTML=R.view==="code"?codePage():termPage();const k=document.getElementById("pcode");if(k&&R.st!=="loading")k.focus();return}
+ if(!R.live){rep.innerHTML=R.view==="login"?loginPage():termPage();if(R.view==="login"&&R.st!=="loading")gButton(document.getElementById("gbtn"),onCred);return}
  rep.innerHTML=`<div class="rep">${head()}${R.st==="loading"?`<p class="hint">응답 불러오는 중…</p>`:R.sel?report(R.sel):overview()}</div>`;window.scrollTo(0,0)}
 rep.addEventListener("click",e=>{const m=e.target.closest("[data-m]");if(m){R.sel=m.dataset.m;draw()}if(e.target.closest("[data-back]")){R.sel=null;draw()}});
-rep.addEventListener("change",e=>{if(e.target.id==="pick"){R.sel=e.target.value||null;draw()}});
+rep.addEventListener("change",e=>{if(e.target.id==="tab"){R.tab=e.target.value;R.sel=null;try{localStorage.setItem("pr_tab",R.tab)}catch(x){}draw()}});
+rep.addEventListener("click",e=>{const f=e.target.closest("[data-flt]");if(f){R.flt=f.dataset.flt;draw()}});
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
 function fromCSV(t){const rows=parseCSV(t.replace(/^﻿/,""));const h=(rows.shift()||[]).map(x=>x.trim()),ix=k=>h.indexOf(k);
  return rows.map(c=>({team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxaZIrhqT7dsNSVn6V-t9Ln4BZgBuvm83wTm2LOttBTe964A-ld_AkLb23xd5Bb_sDD/exec";
+const GCID="456291461250-5gj9vgdghqv67e25ca2r796a7u1pvb6g.apps.googleusercontent.com"; // Google Cloud에서 만든 '웹 애플리케이션' 로그인 키
+const INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|SamsungBrowser\/.*CrossApp/i.test(navigator.userAgent);
+function inappBox(){if(!INAPP)return"";const k=/KAKAOTALK/i.test(navigator.userAgent);
+ return `<div class="inapp"><b>앱 안 브라우저에서는 구글 로그인이 막혀 있어요</b><p>${k?"아래 버튼을 누르면 기본 브라우저로 열려요.":"오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 눌러주세요."}</p>${k?`<a class="inbtn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">기본 브라우저로 열기</a>`:""}</div>`}
+function gReady(cb,n){if(window.google&&google.accounts&&google.accounts.id)return cb();if((n||0)>80)return;setTimeout(()=>gReady(cb,(n||0)+1),150)}
+function gButton(el,onCred){if(!el)return;gReady(()=>{google.accounts.id.initialize({client_id:GCID,callback:r=>onCred(r.credential),auto_select:false,cancel_on_tap_outside:true});
+ google.accounts.id.renderButton(el,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ko",width:Math.min(320,el.clientWidth||320)})})}
+const gErr=m=>m==="account"?"등록된 유어슈 계정이 아니에요. 닉네임.urssu@gmail.com 계정으로 로그인해주세요.":m==="busy"?"잠깐 사용이 많아요. 몇 분 뒤 다시 해주세요.":"로그인을 확인하지 못했어요. 잠시 뒤 다시 해주세요.";
+async function gLogin(idt){const j=await (await fetch(ENDPOINT+"?op=login&idt="+encodeURIComponent(idt))).json();if(!j.ok)throw new Error(j.error||"x");
+ try{localStorage.setItem("pr_sess",JSON.stringify(j))}catch(e){}return j}
+function gSaved(){try{const j=JSON.parse(localStorage.getItem("pr_sess")||"null");return j&&j.exp>Date.now()+60000?j:null}catch(e){return null}}
+function gOut(){try{localStorage.removeItem("pr_sess")}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}}
 const getKey=()=>R.key||"";
 function mapRows(h,rows){h=h.map(x=>String(x).trim());const ix=k=>h.indexOf(k);return rows.map(c=>({team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
 async function loadLive(key){if(!key)return;R.st="loading";R.keyErr="";draw();
- try{const j=await (await fetch(ENDPOINT+"?key="+encodeURIComponent(key))).json();if(!j.ok)throw new Error(j.error||"x");
+ try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&sess="+encodeURIComponent(key))).json();if(!j.ok)throw new Error(j.error||"x");
   R.recs=mapRows(j.head||[],j.rows||[]);R.writers=j.writers||{};R.unknown=j.unknown||0;R.sample=false;R.live=true;const d=new Date();R.at=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");R.key=key}
- catch(e){R.live=false;R.sample=false;R.recs=[];R.keyErr=String(e.message)==="key"?"코드가 맞지 않아요. 다시 확인해주세요.":"응답을 불러오지 못했어요. 잠시 뒤 다시 해주세요."}
+ catch(e){R.live=false;R.sample=false;R.recs=[];R.keyErr=String(e.message)==="sess"?"로그인이 만료됐어요. 다시 로그인해주세요.":"응답을 불러오지 못했어요. 잠시 뒤 다시 해주세요.";if(String(e.message)==="sess")gOut()}
  R.st="ok";draw()}
-rep.addEventListener("click",e=>{if(e.target.closest("[data-refresh]"))loadLive(getKey())});
 function warn(m){const p=document.createElement("p");p.className="err";p.textContent=m;rep.querySelector(".rhead").after(p)}
-async function loadMe(code){R.keyErr="";if(code.toLowerCase()==="admin"){loadLive("admin");return}if(!/^\d{4}$/.test(code)){R.keyErr="네 자리 숫자를 입력해야 해요!";draw();return}
- R.st="loading";draw();
- try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&code="+encodeURIComponent(code))).json();
+async function loadMe(sess){R.keyErr="";R.st="loading";draw();
+ try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&sess="+encodeURIComponent(sess))).json();
   if(!j.ok)throw new Error(j.error||"x");R.recs=mapRows(j.head||[],j.rows||[]);R.me=j.name}
- catch(e){const m=String(e.message);R.keyErr=m==="code"?"코드가 맞지 않아요. 다시 확인해주세요.":m==="busy"?"잠깐 사용이 많아요. 몇 분 뒤 다시 해주세요.":"결과를 불러오지 못했어요. 잠시 뒤 다시 해주세요."}
+ catch(e){const m=String(e.message);R.keyErr=m==="sess"?"로그인이 만료됐어요. 다시 로그인해주세요.":"결과를 불러오지 못했어요. 잠시 뒤 다시 해주세요.";if(m==="sess")gOut()}
  R.st="ok";draw()}
+function enter(j){R.sess=j.sess;if(j.admin)loadLive(j.sess);else loadMe(j.sess)}
+async function onCred(idt){R.st="loading";R.keyErr="";draw();
+ try{const j=await gLogin(idt);R.st="ok";enter(j)}catch(e){R.st="ok";R.keyErr=gErr(String(e.message));draw()}}
 const LIBS=["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
 const loadJs=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const t=document.createElement("script");t.src=u;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 function fixColors(d,root){const cx=document.createElement("canvas").getContext("2d",{willReadFrequently:true});cx.canvas.width=cx.canvas.height=1;
@@ -386,13 +414,13 @@ async function savePdf(){if(R.busy)return;R.busy=true;draw();
  catch(e){console.error(e);alert("PDF를 만들지 못했어요. 잠시 뒤 다시 해주세요.")}
  R.busy=false;draw()}
 rep.addEventListener("click",e=>{const t=e.target;
- const tm=t.closest("[data-term]");if(tm){R.term=tm.dataset.term;R.view="code";R.keyErr="";draw();return}
+ const tm=t.closest("[data-term]");if(tm){R.term=tm.dataset.term;try{localStorage.setItem("pr_term",R.term)}catch(x){}R.view="login";R.keyErr="";const sv=gSaved();if(sv)enter(sv);else draw();return}
  if(t.closest("[data-toterm]")){R.view="term";R.keyErr="";draw();return}
-  if(t.closest("[data-exit]")){R.live=false;R.recs=[];R.sel=null;R.key="";R.view="code";draw();return}
- if(t.closest("[data-out]")){R.me=null;R.recs=[];R.view="code";draw();return}
+  if(t.closest("[data-exit]")){gOut();R.live=false;R.recs=[];R.sel=null;R.key="";R.sess=null;R.view="login";R.flt="all";draw();return}
+ if(t.closest("[data-out]")){gOut();R.me=null;R.recs=[];R.sess=null;R.view="login";draw();return}
  if(t.closest("[data-pdf]"))savePdf()});
-rep.addEventListener("submit",e=>{if(!e.target.closest("[data-codef]"))return;e.preventDefault();loadMe(document.getElementById("pcode").value.trim())});
-R.sample=false;R.st="ok";draw();
+R.sample=false;R.st="ok";
+{let t0="";try{t0=localStorage.getItem("pr_term")||""}catch(e){}const s0=gSaved();if(t0&&s0){R.term=t0;R.view="login";enter(s0)}else draw()}
 }
 </script>
 </body>
