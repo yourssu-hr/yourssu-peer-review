@@ -23,6 +23,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
 <style>
@@ -33,8 +34,7 @@ button{cursor:pointer}
 .brand b{color:var(--blue);font-weight:700}
 .bar{height:6px;background:var(--chip);border-radius:6px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .3s}
-main{flex:1;padding:18px 0 24px;animation:in .28s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
+main{flex:1;padding:18px 0 24px}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--deep);background:var(--blue2);padding:4px 10px;border-radius:99px;margin-bottom:12px}
 h1{font-size:clamp(26px,6vw,32px);font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
 h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
@@ -74,7 +74,6 @@ h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spaci
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:9px 15px;border-radius:99px;border:1.5px solid var(--lav);background:var(--bg);font-size:15px;font-weight:600;transition:background .15s,transform .1s}
-.chip:active{transform:scale(.96)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:var(--onb)}
 .chip.full{opacity:.4}
 .count{font-weight:700;color:var(--deep)}
@@ -93,8 +92,7 @@ h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spaci
 
 <style>
 .scale{display:flex;justify-content:space-between;align-items:center;margin:34px 0 10px;gap:4px}
-.dot{border-radius:50%;border:2.5px solid;background:transparent;flex:none;transition:background .15s,transform .15s}
-.dot:hover{transform:scale(1.06)}
+.dot{border-radius:50%;border:2.5px solid;background:transparent;flex:none;transition:background .15s}
 .d1,.d5{width:58px;height:58px}.d2,.d4{width:46px;height:46px}.d3{width:36px;height:36px}
 .d1{--d:#6e7687}.d2{--d:#999cb1}.d3{--d:#c4c2dc}.d4{--d:#988fee}.d5{--d:#6b5cff}
 .dot{border-color:var(--d)}
@@ -108,6 +106,19 @@ h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spaci
 .sbi span{font-size:13px;font-weight:600;color:var(--mute);background:var(--chip);padding:3px 10px;border-radius:99px}
 .ex{font-size:14px;color:var(--mute);margin-top:10px;line-height:1.6}
 .ex b{font-weight:600}
+.sbi{align-items:center}
+.sbi em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);margin-left:2px}
+.exd{margin-top:16px}
+.exd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
+.exd summary::-webkit-details-marker{display:none}
+.exd summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 4px}
+.exd[open] summary::after{transform:rotate(-135deg);margin:3px 0 0 4px}
+.exd[open] summary span.hide{display:inline}
+.exs{margin-top:12px;display:grid;gap:12px}
+.exs .ex{margin:0;background:var(--chip);border-radius:12px;padding:12px 14px}
+.exs .ex b{display:block;margin-bottom:4px;color:var(--sub)}
+.exs .ex span{display:block}
+.exs .ex i{font-style:normal;color:var(--blue);font-weight:600}
 .skip{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;padding:8px 0;min-height:44px}
 </style>
 
@@ -203,15 +214,21 @@ h2{margin:0 0 4px}
 .tbox{padding:18px}
 .mlist{gap:8px}
 .lock h1{margin:8px 0 10px}
+.gbtn{min-height:44px;margin-top:20px;display:flex}
+.inapp{background:#fff4e5;border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;color:var(--ink);line-height:1.6}
+.inapp p{margin:4px 0 10px;color:var(--sub)}
+.inbtn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:10px 14px;border-radius:12px;text-decoration:none}
+.linkbtn{background:none;border:0;font:inherit;font-size:14px;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px 0;margin-top:20px}
+.who2{font-size:15px;color:var(--sub);margin:16px 0 0}
 </style>
 <script>
 const TEAMS=[
- {n:"YOURSSU Lead / Vice Lead",m:[["Mocha","모카","Head Lead"],["Ren","렌","Head Vice Lead"]]},
+ {n:"Head Lead",m:[["Mocha","모카","Head Lead"],["Ren","렌","Head Vice Lead"]]},
  {n:"HR",m:[["Darin","다린","Lead"],["Newy","뉴이","Vice Lead"],["Day","데이",""],["Happy","해피",""],["Hazel","헤이즐",""],["Lyla","라일라",""]]},
  {n:"Legal",m:[["Zeze","제제","Lead"],["Eve","이브","Vice Lead"],["Summer","써머",""],["Sei","세이",""],["Nell","넬",""],["Kong","콩",""]]},
  {n:"Marketing",m:[["Selena","셀레나","Lead"],["Lindy","린디","Vice Lead"],["Meow","뮤",""],["Andy","앤디",""],["Dean","딘",""],["Doki","도키",""],["Autumn","어텀",""],["Mei","메이",""],["Oki","오키",""]]},
  {n:"PM",m:[["Ralph","랄프","Lead"],["Twince","트윈스","Vice Lead"],["Glen","글렌",""],["GaengA","갱아",""],["Kiko","키코",""],["Roro","로로",""],["Ian","이안",""],["Taka","타카",""],["Ori","오리",""],["Julian","줄리안",""],["Dona","도나",""],["Piki","피키",""],["Xena","제나",""]]},
- {n:"Product Design",m:[["Nahtty","나띠","Lead"],["Emily","에밀리",""],["Kitty","키티",""],["Gyub","귭",""]]},
+ {n:"Design",m:[["Nahtty","나띠","Lead"],["Emily","에밀리",""],["Kitty","키티",""],["Gyub","귭",""]]},
  {n:"iOS",m:[["Free","프리","Lead"],["Miles","마일스","Vice Lead"],["Mai","마이",""],["Sereal","시리얼",""],["Sobo","소보",""],["Sony","소니",""],["Heisenberg","하이젠버그",""],["Flint","플린트",""]]},
  {n:"Android",m:[["Campo","캄포","Lead"],["Molly","몰리","Vice Lead"],["Wes","웨스",""],["Jerry","제리",""],["Hyuk","혁",""],["Luka","루카",""],["Nana","나나",""],["Shu","슈",""],["Bagel","베이글",""],["Daniel","다니엘",""]]},
  {n:"Frontend",m:[["Feca","페카","Lead"],["EATSTEAK","잇스테이크","Vice Lead"],["Juun","쭌",""],["Hyuns","현스",""],["Twince","트윈스",""],["Enji","엔지",""],["Ivo","이보",""],["Wani","와니",""]]},
@@ -274,17 +291,29 @@ function art(kw,sk,kw2){const c=palOf(kw).c,f=ART[sk]||STAR;
 </script>
 <script>
 {
-const STEPS=["intro","code","target","kw","sk",...Q.map((_,i)=>"q"+i),"cont","imp","msg","hr","done"];
+const GCID="456291461250-5gj9vgdghqv67e25ca2r796a7u1pvb6g.apps.googleusercontent.com"; // Google Cloud에서 만든 '웹 애플리케이션' 로그인 키
+const INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|SamsungBrowser\/.*CrossApp/i.test(navigator.userAgent);
+function inappBox(){if(!INAPP)return"";const k=/KAKAOTALK/i.test(navigator.userAgent);
+ return `<div class="inapp"><b>앱 안 브라우저에서는 구글 로그인이 막혀 있어요</b><p>${k?"아래 버튼을 누르면 기본 브라우저로 열려요.":"오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 눌러주세요."}</p>${k?`<a class="inbtn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">기본 브라우저로 열기</a>`:""}</div>`}
+function gReady(cb,n){if(window.google&&google.accounts&&google.accounts.id)return cb();if((n||0)>80)return;setTimeout(()=>gReady(cb,(n||0)+1),150)}
+function gButton(el,onCred){if(!el)return;gReady(()=>{google.accounts.id.initialize({client_id:GCID,callback:r=>onCred(r.credential),auto_select:false,cancel_on_tap_outside:true});
+ google.accounts.id.renderButton(el,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ko",width:Math.min(320,el.clientWidth||320)})})}
+const gErr=m=>m==="account"?"등록된 유어슈 계정이 아니에요. 닉네임.urssu@gmail.com 계정으로 로그인해주세요.":m==="busy"?"잠깐 사용이 많아요. 몇 분 뒤 다시 해주세요.":"로그인을 확인하지 못했어요. 잠시 뒤 다시 해주세요.";
+async function gLogin(idt){const j=await (await fetch(ENDPOINT+"?op=login&idt="+encodeURIComponent(idt))).json();if(!j.ok)throw new Error(j.error||"x");
+ try{localStorage.setItem("pr_sess",JSON.stringify(j))}catch(e){}return j}
+function gSaved(){try{const j=JSON.parse(localStorage.getItem("pr_sess")||"null");return j&&j.exp>Date.now()+60000?j:null}catch(e){return null}}
+function gOut(){try{localStorage.removeItem("pr_sess")}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}}
+const STEPS=["intro","login","target","kw","sk",...Q.map((_,i)=>"q"+i),"cont","imp","msg","hr","done"];
 const fresh=()=>({team:null,target:null,kw:[],sk:[],ckw:[],csk:[],sc:Array(12).fill(0),cont:"",imp:"",msg:"",hr:""});
-const savedCode=ls.get("pr_code","");
-let S=Object.assign({step:0,code:savedCode,keep:!!savedCode,sending:false,err:"",preview:false},fresh());
+const sv0=gSaved(),sv=sv0&&!sv0.admin?sv0:null;
+let S=Object.assign({step:0,user:sv&&sv.name,sess:sv&&sv.sess,lerr:"",logging:false,sending:false,err:"",preview:false},fresh());
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxaZIrhqT7dsNSVn6V-t9Ln4BZgBuvm83wTm2LOttBTe964A-ld_AkLb23xd5Bb_sDD/exec";
 const main=document.getElementById("main"),foot=document.getElementById("foot");
 const key=()=>S.team+"|"+S.target;
 const cur=()=>STEPS[S.step];
 const pk=()=>S.kw.find(k=>KW.includes(k))||S.kw[0];
 function valid(){const s=cur();
- if(s==="code")return /^\d{4}$/.test(S.code.trim());
+ if(s==="login")return !!S.user;
  if(s==="target")return !!S.target;
  if(s==="kw")return S.kw.length===3;
  if(s==="sk")return S.sk.length===3;
@@ -301,12 +330,10 @@ function view(){const s=cur();
  if(s==="intro")return `<h1>동료에게 칭호를 붙여줄 시간이에요</h1>
  <p class="sub">한 화면에 하나씩, 대부분 탭 한 번이면 끝나요. 3분이면 충분해요.</p>
  ${card("끝까지 해내는","시간관리","이런 칭호가 만들어져요",titleOf("끝까지 해내는","시간관리"),"<span>끝까지 해내는</span><span>시간관리</span>","따뜻한")}
- <p class="sample">예시 칭호예요. 실제 칭호는 동료들이 고른 키워드를 모아서 정해져요.</p>
+ ${inappBox()}<p class="sample">예시 칭호예요. 실제 칭호는 동료들이 고른 키워드를 모아서 정해져요.</p>
  <ul class="rules"><li>짧아도 괜찮아요. 명확하면 충분해요.</li><li>성격 말고 <b>일하는 모습</b>에 대한 피드백을 남겨주세요. 비난은 금지!</li><li>바로 해볼 수 있는 액션플랜이 있으면 더 좋아요.</li><li>익명으로 진행되고, 당사자에게는 익명 리포트로 전달돼요.</li></ul>`;
- if(s==="code")return `<h2>부여받은 내 코드를 입력해주세요</h2><p class="hint">HR팀이 나눠준 숫자 네 자리 코드예요.</p>
- <input class="field" id="code" data-f="code" value="${esc(S.code)}" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="숫자 네 자리" aria-label="내 코드">
- <p class="err" id="codeErr" aria-live="polite">${S.code.trim()&&!/^\d{4}$/.test(S.code.trim())?"네 자리 숫자를 입력해야 해요!":""}</p>
- <label class="check"><input type="checkbox" id="keep" data-f="keep" ${S.keep?"checked":""}>다음에도 이 코드로 진행할게요 (이 기기에 저장)</label>`;
+ if(s==="login")return S.user?`<h2>로그인했어요</h2><p class="hint">이 계정으로 설문을 제출해요.</p><p class="who2"><b>${esc(S.user)}</b> 계정</p><button class="linkbtn" data-a="logout">다른 계정으로 로그인</button>`
+ :`<h2>구글 계정으로 로그인해주세요</h2><p class="hint">유어슈 계정(닉네임.urssu@gmail.com)으로 들어와요.</p>${inappBox()}<div id="gbtn" class="gbtn"></div>${S.logging?`<p class="hint" style="margin-top:12px">확인 중…</p>`:""}<p class="err" aria-live="polite">${esc(S.lerr)}</p>`;
  if(s==="target"){
   if(!S.team)return `<h2>평가할 팀원은 어느 팀인가요?</h2><p class="hint">팀을 고르면 팀원 목록이 나와요.</p>
   <div class="list">${TEAMS.map(t=>`<button class="row team" data-a="team" data-v="${esc(t.n)}">${esc(t.n)}<em>${t.m.length}명</em></button>`).join("")}</div>`;
@@ -324,11 +351,11 @@ function view(){const s=cur();
  if(s==="cont")return `<span class="tag">CONTINUE</span><h2>앞으로도 계속 했으면 하는 ${esc(S.target)}의 행동이나 강점은?</h2>
  <div class="sbi"><span>상황</span><span>행동</span><span>영향</span></div>
  <textarea class="area" id="cont" data-f="cont" placeholder="한두 줄도 괜찮아요">${esc(S.cont)}</textarea>
- <p class="ex"><b>예시</b> 슬랙으로 업무 얘기할 때 요청사항을 항상 명확하게 적어줘서, 비대면인데도 오해가 거의 없었어요.</p>`;
+ <details class="exd"><summary>작성 예시 보기</summary><div class="exs"><div class="ex"><b>예①</b><span>00님과 사이드 프로젝트를 함께 진행하며 00님의 논리적 사고력이 인상깊었습니다. <i>(가치)</i></span><span>A 기능을 개발함에 있어 구성원들이 알고 있는 개발 지식만으로는 한계를 느끼는 상황에서 <i>(상황)</i></span><span>A 기능과 유사한 B 기능의 구조를 확인하고 이를 토대로 A 기능에 활용할 수 있는, 저희가 익히 잘 수행할 수 있는 개발 방법을 고안해주셨습니다. <i>(행동)</i></span><span>그 덕에 사이드 프로젝트를 기한 내에 마무리할 수 있었을 뿐 아니라 예상했던 다운로드 수보다 1.5배 높은 다운로드를 기록할 수 있었습니다. <i>(영향)</i></span></div><div class="ex"><b>예②</b><span>00님은 소통 역량이 무척 뛰어나다고 생각합니다. <i>(가치)</i></span><span>업무를 하다 보면 슬랙을 통해 대화하는 경우가 많은데 <i>(상황)</i></span><span>항상 요구하는 것을 명확하게 적어주셔서 <i>(행동)</i></span><span>비대면 소통임에도 불구하고 소통의 오해가 줄어듭니다. <i>(영향)</i></span></div></div></details>`;
  if(s==="imp")return `<span class="tag">IMPROVE / START</span><h2>${esc(S.target)}에게 바라는 개선점이나 새로운 시도는?</h2>
  <div class="sbi"><span>상황</span><span>행동</span><span>영향</span><span>액션플랜</span></div>
  <textarea class="area" id="imp" data-f="imp" placeholder="한두 줄도 괜찮아요">${esc(S.imp)}</textarea>
- <p class="ex"><b>예시</b> 새 기능 아이디어를 낼 때 낯선 개발 용어를 많이 써서 설명이 길어졌어요. 주니어가 많을 땐 쉬운 말로 풀어주면 좋을 것 같아요!</p>`;
+ <details class="exd"><summary>작성 예시 보기</summary><div class="exs"><div class="ex"><b>예①</b><span>00님과 사이드 프로젝트를 진행하며 00님의 ‘소통’ 역량이 강화되면 좋겠다고 생각했습니다. <i>(가치)</i></span><span>A 기능 개발을 위한 새로운 아이디어를 제시하는 과정에서 <i>(상황)</i></span><span>구성원들이 익숙하지 않은 개발 용어를 사용하셔서 <i>(행동)</i></span><span>해당 용어에 대한 토론이 길게 이어졌었는데요, <i>(영향)</i></span><span>프로젝트 구성원들이 주니어 비중이 높을 때에는 가급적 가장 기초적인 개발 용어로 풀어서 설명해주시면 소통 비용을 줄일 수 있을 것 같습니다. <i>(액션플랜)</i></span></div><div class="ex"><b>예②</b><span>저는 00님께서 공유하는 역량을 더 강화하셨으면 좋겠습니다. 저는 00님께서 책임감이 높으셔서 맡으신 업무를 최대한 혼자서 해결하고자 하시는 편이라고 생각합니다. <i>(가치)</i></span><span>이번 인스타그램 마케팅을 진행하는 과정에서 리드 확보 과정에 문제가 생겼었는데요, 00님께서 문제 해결을 위해 2일간 고민했음에도 방법을 찾기 어려워 대응이 늦어졌습니다. <i>(상황)</i></span><span>반면, 팀원들에게 해당 문제를 공유하자 <i>(행동)</i></span><span>2시간 내에 좋은 해결방법이 발견되었습니다. <i>(영향)</i></span><span>팀원들을 믿고 문제를 더욱 빠르게 공유해주신다면, 문제 해결 또한 더욱 빠르게 진행되고 더욱 좋은 성과가 나타날 수 있으리라 생각합니다. <i>(액션플랜)</i></span></div></div></details>`;
  if(s==="msg")return `<span class="tag">MESSAGE</span><h2>${esc(S.target)}에게 전하고 싶은 한마디</h2><p class="hint">한 학기 동안 고생한 동료에게 짧게 남겨주세요.</p>
  <textarea class="area" id="msg" data-f="msg" style="min-height:140px" placeholder="고생 많았어요!">${esc(S.msg)}</textarea>`;
  if(s==="hr")return `<span class="tag">선택</span><h2>HR팀에게 건의사항이나 피어리뷰 관련 의견이 있나요?</h2><p class="hint">없으면 그냥 제출해도 돼요.</p>
@@ -345,17 +372,21 @@ function footer(){const s=cur();
  return `<button class="btn ghost" data-a="back" aria-label="이전">이전</button><button class="btn" data-a="next" ${valid()&&!S.sending?"":"disabled"}>${last?(S.sending?"보내는 중…":"제출하기"):"다음"}</button>`}
 function render(focus){
  main.innerHTML=view();foot.innerHTML=footer();
- main.style.animation="none";void main.offsetWidth;main.style.animation="";
+ const moved=render.last!==S.step;render.last=S.step; // 같은 화면 안에서 고를 때는 맨 위로 튀지 않아요
  const total=STEPS.length-1;document.getElementById("prog").style.width=(S.step/total*100)+"%";
  document.getElementById("cnt").textContent=S.step>0&&cur()!=="done"?S.step+" / "+(total-1):"";
- if(focus){const f=main.querySelector("textarea,#code");if(f&&matchMedia("(min-width:700px)").matches)f.focus()}
- window.scrollTo(0,0)}
+ if(cur()==="login"&&!S.user)gButton(document.getElementById("gbtn"),onCred);
+ if(focus){const f=main.querySelector("textarea");if(f&&matchMedia("(min-width:700px)").matches)f.focus()}
+ if(moved)window.scrollTo(0,0)}
+async function onCred(idt){S.logging=true;S.lerr="";render();
+ try{const j=await gLogin(idt);if(j.admin){gOut();S.lerr="HR 공용 계정으로는 설문을 낼 수 없어요. 내 계정(닉네임.urssu@gmail.com)으로 로그인해주세요."}else{S.user=j.name;S.sess=j.sess}}catch(e){S.lerr=gErr(String(e.message))}
+ S.logging=false;render()}
 function syncNext(){const b=foot.querySelector('[data-a="next"]');if(b)b.disabled=!valid()||S.sending}
 function go(d){S.step=Math.max(0,Math.min(STEPS.length-1,S.step+d));S.err="";render(true)}
 function wait(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))])}
 async function submit(){
  S.sending=true;S.err="";render();
- const rec={code:S.code.trim(),team:S.team,target:S.target,keywords:S.kw,skills:S.sk,scores:S.sc,continue:S.cont.trim(),improve:S.imp.trim(),message:S.msg.trim(),hrNote:S.hr.trim(),at:Date.now()};
+ const rec={sess:S.sess,team:S.team,target:S.target,keywords:S.kw,skills:S.sk,scores:S.sc,continue:S.cont.trim(),improve:S.imp.trim(),message:S.msg.trim(),hrNote:S.hr.trim(),at:Date.now()};
  try{
   if(!/^https:\/\/script\.google\.com\//.test(ENDPOINT)){S.preview=true}
   else{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)});S.preview=false}
@@ -369,13 +400,12 @@ main.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)ret
  else if(a==="chip"){const arr=cur()==="kw"?S.kw:S.sk,i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else if(arr.length<3)arr.push(v);render()}
  else if(a==="add"){const inp=document.getElementById("addv"),t=inp.value.trim();if(!t)return;const kw=cur()==="kw",arr=kw?S.kw:S.sk,c=kw?S.ckw:S.csk,base=kw?KW:SK.map(x=>x[0]);
   if(!base.includes(t)&&!c.includes(t))c.push(t);if(!arr.includes(t)&&arr.length<3)arr.push(t);render()}
- else if(a==="score"){S.sc[+cur().slice(1)]=+v;render()}});
+ else if(a==="score"){const st=S.step;S.sc[+cur().slice(1)]=+v;render();clearTimeout(go.t);go.t=setTimeout(()=>{if(S.step===st)go(1)},260)}
+ else if(a==="logout"){gOut();S.user=null;S.sess=null;render()}});
 main.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="addv"){e.preventDefault();main.querySelector('[data-a="add"]').click()}
- if(e.key==="Enter"&&e.target.id==="code"&&valid()){e.preventDefault();foot.querySelector('[data-a="next"]').click()}});
+});
 main.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;
- if(f==="keep")S.keep=e.target.checked;else S[f]=e.target.value;
- if(f==="code"){const ce=document.getElementById("codeErr");if(ce)ce.textContent=S.code.trim()&&!/^\d{4}$/.test(S.code.trim())?"네 자리 숫자를 입력해야 해요!":""}
- if(f==="code"||f==="keep"){if(S.keep&&/^\d{4}$/.test(S.code.trim()))ls.set("pr_code",S.code.trim());else if(!S.keep)ls.del("pr_code")}
+ S[f]=e.target.value;
  syncNext()});
 foot.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==="back"){if(cur()==="target"&&S.team&&!S.target){S.team=null;render()}else go(-1)}
