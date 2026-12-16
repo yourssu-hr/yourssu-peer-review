@@ -307,7 +307,7 @@ const STEPS=["intro","login","target","kw","sk",...Q.map((_,i)=>"q"+i),"cont","i
 const fresh=()=>({team:null,target:null,kw:[],sk:[],ckw:[],csk:[],sc:Array(12).fill(0),cont:"",imp:"",msg:"",hr:""});
 const sv0=gSaved(),sv=sv0&&!sv0.admin?sv0:null;
 let S=Object.assign({step:0,user:sv&&sv.name,sess:sv&&sv.sess,lerr:"",logging:false,sending:false,err:"",preview:false},fresh());
-const ENDPOINT="https://script.google.com/macros/s/AKfycbxaZIrhqT7dsNSVn6V-t9Ln4BZgBuvm83wTm2LOttBTe964A-ld_AkLb23xd5Bb_sDD/exec";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbyT6FDpNW6dS6dFiDa1_XsdSVZbzminMCtrf93so2TVpb_iyXnuFseBKQZVC4kWyLWa/exec";
 const main=document.getElementById("main"),foot=document.getElementById("foot");
 const key=()=>S.team+"|"+S.target;
 const cur=()=>STEPS[S.step];
