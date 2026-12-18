@@ -165,6 +165,15 @@ h2{font-size:clamp(22px,5.2vw,24px);font-weight:600;line-height:1.4;letter-spaci
 .chipst.part{background:var(--bg);color:var(--deep);border:1.5px solid var(--lav)}
 .chipst{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;background:var(--blue2);color:var(--deep)}
 .chipst b{font-weight:700}
+button.chipst{border:0;font-family:inherit;cursor:pointer}
+.chipst.sel{background:var(--deep);color:#fff}
+.chipst small{font-size:12px;font-weight:500;opacity:.7}
+.wholine{margin:10px 2px 0;font-size:13px;line-height:1.6;color:var(--blue);word-break:keep-all}
+.wholine b{font-weight:700}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.copyb{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--sub);cursor:pointer}
+.copyb:hover{background:var(--bg);color:var(--ink)}
+.copyb.done{color:var(--blue)}
 .chipst.no{background:var(--bg);color:var(--mute);border:1.5px dashed var(--line)}
 .missing{font-size:14px;line-height:1.7;color:var(--sub);background:var(--chip);border-radius:12px;padding:12px 14px;margin-top:14px;word-break:keep-all}
 .missing b{color:var(--ink)}
@@ -326,14 +335,17 @@ function head(){const n=recs().length,ps=people(),byN={};recs().forEach(r=>byN[r
  ${R.sample?`<p class="banner">${R.keyErr?esc(R.keyErr):"지금은 <b>샘플 데이터</b>예요. 오른쪽 위에 <b>HR 암호</b>를 넣으면 구글 시트에 쌓인 응답을 바로 불러와요."}</p>`:`<p class="banner">${R.live?"실시간 · ":""}응답 ${n}건 · 평가받은 팀원 ${Object.keys(byN).length}명${R.at?" · "+esc(R.at)+" 기준":""}</p>`}`}
 const TABS=[["people","개인 리포트"],["notes","HR팀에게 온 의견"],["status","설문 제출 현황"]];
 // 한 사람이 내야 하는 설문 수. 지금은 매칭 전이라 임의로 4~7건을 줘요. 매칭 시트가 정해지면 그 숫자로 바꿔요.
-function quota(m){let h=0;for(const c of m)h=(h*31+c.charCodeAt(0))%9973;return 4+h%4}
-function status(){const W=R.writers||{},seen={},all=[];TEAMS.forEach(t=>t.m.forEach(([m])=>{if(!seen[m]){seen[m]=1;all.push(m)}}));
- const ok=m=>(W[m]||0)>=quota(m),done=all.filter(ok),miss=all.filter(m=>!ok(m)),f=R.flt||"all",show=m=>f==="all"||(f==="done"?ok(m):!ok(m));
- const fb=(k,l,n)=>`<button class="fbtn${f===k?" on":""}" data-flt="${k}">${l} ${n}명</button>`;
+function byWriter(){const m={};recs().forEach(r=>{if(!r.writer)return;(m[r.writer]=m[r.writer]||[]).push({t:r.target,g:r.team})});return m}
+function status(){const B=byWriter(),seen={},all=[];TEAMS.forEach(t=>t.m.forEach(([m])=>{if(!seen[m]){seen[m]=1;all.push(m)}}));
+ const n=m=>(B[m]||[]).length,ok=m=>n(m)>0,done=all.filter(ok),miss=all.filter(m=>!ok(m)),f=R.flt||"all",show=m=>f==="all"||(f==="done"?ok(m):!ok(m));
+ const fb=(k,l,c)=>`<button class="fbtn${f===k?" on":""}" data-flt="${k}">${l} ${c}명</button>`;
  const teams=TEAMS.map(t=>({n:t.n,m:t.m.filter(([m])=>show(m))})).filter(t=>t.m.length);
- return `<section class="sec"><h3>설문 제출 현황</h3><div class="stat">${fb("all","전체",all.length)}${fb("done","제출",done.length)}${fb("miss","미제출",miss.length)}${R.unknown?`<span>명단에 없는 작성자 응답 ${R.unknown}건</span>`:""}</div>
- ${teams.length?`<div class="teams">${teams.map(t=>`<div class="tbox"><h4>${esc(t.n)}</h4><div class="mlist">${t.m.map(([m])=>{const n=W[m]||0,q=quota(m);return `<span class="chipst${n>=q?"":n?" part":" no"}">${esc(m)} <b>${n}/${q}</b></span>`}).join("")}</div></div>`).join("")}</div>`:`<p class="hint">해당하는 팀원이 없어요.</p>`}
- ${f!=="done"&&miss.length?`<p class="missing"><b>미제출 명단</b> (아예 안 냈거나 덜 낸 사람)<br>${miss.map(m=>esc(m)+" "+(W[m]||0)+"/"+quota(m)).join(", ")}</p>`:""}</section>`}
+ const wl=tn=>R.who&&R.whoT===tn&&B[R.who]?`<p class="wholine"><b>${esc(R.who)}</b>의 평가 대상 · ${B[R.who].map(x=>esc(x.t)).join(", ")}</p>`:"";
+ return `<section class="sec"><h3>설문 제출 현황</h3><p class="hint">숫자는 그 사람이 평가한 인원이에요. 이름을 누르면 누구를 평가했는지 보여요(내용은 안 보여요).</p><div class="stat">${fb("all","전체",all.length)}${fb("done","제출",done.length)}${fb("miss","미제출",miss.length)}${R.unknown?`<span>명단에 없는 작성자 응답 ${R.unknown}건</span>`:""}</div>
+ ${teams.length?`<div class="teams">${teams.map(t=>`<div class="tbox"><h4>${esc(t.n)}</h4><div class="mlist">${t.m.map(([m])=>{const c=n(m);return c?`<button class="chipst${R.who===m&&R.whoT===t.n?" sel":""}" data-who="${esc(m)}" data-wt="${esc(t.n)}">${esc(m)} <b>${c}</b></button>`:`<span class="chipst no">${esc(m)} <b>0</b></span>`}).join("")}</div>${wl(t.n)}</div>`).join("")}</div>`:`<p class="hint">해당하는 팀원이 없어요.</p>`}
+ ${f==="miss"&&miss.length?`<div class="missing"><div class="mhead"><b>미제출 명단</b><button class="copyb" data-copy aria-label="팀별 미제출 명단 복사" title="팀별로 복사">${CLIP}</button></div>${miss.map(m=>esc(m)).join(", ")}</div>`:""}</section>`}
+const CLIP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>';
+function missText(){const B=byWriter();return TEAMS.map(t=>{const ms=t.m.map(([m])=>m).filter(m=>!(B[m]||[]).length);return ms.length?`${t.n}: ${ms.join(", ")}`:""}).filter(Boolean).join("\n")}
 function overview(){const byN={};recs().forEach(r=>byN[r.target]=(byN[r.target]||0)+1);const ps=people();
  const groups=R.sample?[{n:"샘플팀",m:Object.keys(ps).map(x=>[x])}]:TEAMS;const notes=recs().map(r=>(r.hrNote||"").trim()).filter(Boolean);
  if(R.tab==="status")return status();
@@ -358,16 +370,16 @@ function termPage(){return `<div class="lock"><div class="kicker">YOURSSU PEER-R
  <div class="terms"><button class="term" data-term="26-2">26-2<small>결과 보기 →</small></button><button class="term" disabled>다음 학기<small>추후 업데이트 예정</small></button></div></div>`}
 function loginPage(){const ld=R.st==="loading";return `<div class="lock"><button class="back" data-toterm>← 학기 다시 고르기</button><div class="kicker">${esc(R.term)} YOURSSU PEER-REVIEW</div><h1>구글 계정으로 로그인해주세요</h1><p class="hint">유어슈 계정(닉네임.urssu@gmail.com)으로 로그인하면 내 결과만 볼 수 있어요.</p>
  ${inappBox()}<div id="gbtn" class="gbtn"></div>${ld?`<p class="hint" style="margin-top:12px">확인 중…</p>`:""}${R.keyErr?`<p class="err">${esc(R.keyErr)}</p>`:""}</div>`}
-function draw(){
+function draw(keep){const y=scrollY;
  if(R.me){rep.innerHTML=`<div class="rep" id="mine">${report(R.me)}</div>`;window.scrollTo(0,0);return}
  if(!R.live){rep.innerHTML=R.view==="login"?loginPage():termPage();if(R.view==="login"&&R.st!=="loading")gButton(document.getElementById("gbtn"),onCred);return}
- rep.innerHTML=`<div class="rep">${head()}${R.st==="loading"?`<p class="hint">응답 불러오는 중…</p>`:R.sel?report(R.sel):overview()}</div>`;window.scrollTo(0,0)}
+ rep.innerHTML=`<div class="rep">${head()}${R.st==="loading"?`<p class="hint">응답 불러오는 중…</p>`:R.sel?report(R.sel):overview()}</div>`;window.scrollTo(0,keep?y:0)}
 rep.addEventListener("click",e=>{const m=e.target.closest("[data-m]");if(m){R.sel=m.dataset.m;draw()}if(e.target.closest("[data-back]")){R.sel=null;draw()}});
 rep.addEventListener("change",e=>{if(e.target.id==="tab"){R.tab=e.target.value;R.sel=null;try{localStorage.setItem("pr_tab",R.tab)}catch(x){}draw()}});
-rep.addEventListener("click",e=>{const f=e.target.closest("[data-flt]");if(f){R.flt=f.dataset.flt;draw()}});
+rep.addEventListener("click",e=>{const f=e.target.closest("[data-flt]");if(f){R.flt=f.dataset.flt;draw(1);return}const w=e.target.closest("[data-who]");if(w){const same=R.who===w.dataset.who&&R.whoT===w.dataset.wt;R.who=same?null:w.dataset.who;R.whoT=same?null:w.dataset.wt;draw(1);return}const c=e.target.closest("[data-copy]");if(c){const t=missText(),ok=()=>{c.classList.add("done");c.title="복사됐어요";setTimeout(()=>{c.classList.remove("done");c.title="팀별로 복사"},1500)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(_){}ta.remove()})}});
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
 function fromCSV(t){const rows=parseCSV(t.replace(/^﻿/,""));const h=(rows.shift()||[]).map(x=>x.trim()),ix=k=>h.indexOf(k);
- return rows.map(c=>({team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
+ return rows.map(c=>({writer:c[ix("writer")]||"",team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
 const ENDPOINT="https://script.google.com/macros/s/AKfycbyT6FDpNW6dS6dFiDa1_XsdSVZbzminMCtrf93so2TVpb_iyXnuFseBKQZVC4kWyLWa/exec";
 const GCID="456291461250-5gj9vgdghqv67e25ca2r796a7u1pvb6g.apps.googleusercontent.com"; // Google Cloud에서 만든 '웹 애플리케이션' 로그인 키
 const INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|SamsungBrowser\/.*CrossApp/i.test(navigator.userAgent);
@@ -382,7 +394,7 @@ async function gLogin(idt){const j=await (await fetch(ENDPOINT+"?op=login&idt="+
 function gSaved(){try{const j=JSON.parse(localStorage.getItem("pr_sess")||"null");return j&&j.exp>Date.now()+60000?j:null}catch(e){return null}}
 function gOut(){try{localStorage.removeItem("pr_sess")}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}}
 const getKey=()=>R.key||"";
-function mapRows(h,rows){h=h.map(x=>String(x).trim());const ix=k=>h.indexOf(k);return rows.map(c=>({team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
+function mapRows(h,rows){h=h.map(x=>String(x).trim());const ix=k=>h.indexOf(k);return rows.map(c=>({writer:c[ix("writer")]||"",team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
 async function loadLive(key){if(!key)return;R.st="loading";R.keyErr="";draw();
  try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&sess="+encodeURIComponent(key))).json();if(!j.ok)throw new Error(j.error||"x");
   R.recs=mapRows(j.head||[],j.rows||[]);R.writers=j.writers||{};R.unknown=j.unknown||0;R.sample=false;R.live=true;const d=new Date();R.at=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");R.key=key}
