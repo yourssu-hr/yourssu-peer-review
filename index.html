@@ -234,6 +234,18 @@ const TEAMS=[
  {n:"Frontend",m:[["Feca","페카","Lead"],["EATSTEAK","잇스테이크","Vice Lead"],["Juun","쭌",""],["Hyuns","현스",""],["Twince","트윈스",""],["Enji","엔지",""],["Ivo","이보",""],["Wani","와니",""]]},
  {n:"Backend",m:[["Watt","와트","Lead"],["Uz","유즈","Vice Lead"],["Moru","모루",""],["Ducks","덕스",""],["Max","맥스",""],["Emin","에민",""],["Susu","수수",""],["Heeya","희야",""]]}
 ];
+const TFS=[
+ {n:"슬기로운 숭실생활",m:["Ralph","Glen","Nahtty","Feca","Watt","Juun"]},
+ {n:"SSUTIME",m:["Twince","Kiko","Emily","Hyuns","Moru","Campo","Wes"]},
+ {n:"SIGNAL",m:["Selena","Lindy","Meow","Andy","Kitty"]},
+ {n:"SCOUTER",m:["Roro","Free","Miles","Sony","Uz","Max"]},
+ {n:"2026 홈커밍",m:["Mocha","Ren","Darin","Zeze","Dean","Doki"]},
+ {n:"26-2 채용브랜딩",m:["Newy","Day","Happy","Hazel","Lyla","Autumn","Gyub"]},
+ {n:"RADAR",m:["Eve","Summer","Sei","Ian","Ducks","Emin"]},
+ {n:"DEVCON",m:["Taka","Mai","Sereal","Molly","Jerry","EATSTEAK","Susu"]},
+ {n:"피키랜드",m:["Nell","Kong","Mei","GaengA","Sobo","Heeya","Luka"]}
+];
+const WHO={};TEAMS.forEach(t=>t.m.forEach(([m,k])=>{if(!WHO[m])WHO[m]={k,t:t.n}}));
 const KW=["책임감 있는","자기주도적인","꼼꼼한","활발한","차분한","따뜻한","센스있는","솔직한","유연한","포용력 있는","끝까지 해내는","일머리가 좋은","신속한","성장의지가 강한","긍정적인","든든한","섬세한","논리적인","창의적인","배려심 깊은"];
 const SK=[["문서화·가독성","📄","문서화 1티어"],["소통·협업","💬","팀플 구원자"],["조율·회의 진행","🕊️","평화 협상가"],["기획·아이디어","💡","아이디어 뱅크"],["디자인·미감","🎨","미감 천재"],["개발","💻","코드 마법사"],["문제 해결","🔧","해결사"],["리서치·분석","🔍","데이터 탐정"],["시간관리","⏰","데드라인 수호자"],["발표","🎙️","발표의 신"],["콘텐츠 제작","🎬","콘텐츠 공장장"],["꼼꼼함·QA","🦅","매의 눈"],["빠른 학습","🧽","인간 스펀지"],["리더십","🧭","캡틴"]];
 const SPECIAL={"꼼꼼한|꼼꼼함·QA":"🦅 인간 린터","활발한|소통·협업":"📣 인간 확성기","센스있는|디자인·미감":"🎨 픽셀 소믈리에","끝까지 해내는|시간관리":"⏰ 마감 요정","차분한|조율·회의 진행":"🕊️ 회의실의 평화","자기주도적인|빠른 학습":"🧽 독학 만렙","따뜻한|소통·협업":"🤝 팀플 난로","논리적인|문서화·가독성":"📄 인간 위키","창의적인|기획·아이디어":"💡 아이디어 공장"};
@@ -304,7 +316,7 @@ async function gLogin(idt){const j=await (await fetch(ENDPOINT+"?op=login&idt="+
 function gSaved(){try{const j=JSON.parse(localStorage.getItem("pr_sess")||"null");return j&&j.exp>Date.now()+60000?j:null}catch(e){return null}}
 function gOut(){try{localStorage.removeItem("pr_sess")}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}}
 const STEPS=["intro","login","target","kw","sk",...Q.map((_,i)=>"q"+i),"cont","imp","msg","hr","done"];
-const fresh=()=>({team:null,target:null,kw:[],sk:[],ckw:[],csk:[],sc:Array(12).fill(0),cont:"",imp:"",msg:"",hr:""});
+const fresh=()=>({tf:null,team:null,target:null,kw:[],sk:[],ckw:[],csk:[],sc:Array(12).fill(0),cont:"",imp:"",msg:"",hr:""});
 const sv0=gSaved(),sv=sv0&&!sv0.admin?sv0:null;
 let S=Object.assign({step:0,user:sv&&sv.name,sess:sv&&sv.sess,lerr:"",logging:false,sending:false,err:"",preview:false},fresh());
 const ENDPOINT="https://script.google.com/macros/s/AKfycbyT6FDpNW6dS6dFiDa1_XsdSVZbzminMCtrf93so2TVpb_iyXnuFseBKQZVC4kWyLWa/exec";
@@ -334,10 +346,19 @@ function view(){const s=cur();
  <ul class="rules"><li>짧아도 괜찮아요. 명확하면 충분해요.</li><li>성격 말고 <b>일하는 모습</b>에 대한 피드백을 남겨주세요. 비난은 금지!</li><li>바로 해볼 수 있는 액션플랜이 있으면 더 좋아요.</li><li>익명으로 진행되고, 당사자에게는 익명 리포트로 전달돼요.</li></ul>`;
  if(s==="login")return S.user?`<h2>로그인했어요</h2><p class="hint">이 계정으로 설문을 제출해요.</p><p class="who2"><b>${esc(S.user)}</b> 계정</p><button class="linkbtn" data-a="logout">다른 계정으로 로그인</button>`
  :`<h2>구글 계정으로 로그인해주세요</h2><p class="hint">유어슈 계정(닉네임.urssu@gmail.com)으로 들어와요.</p>${inappBox()}<div id="gbtn" class="gbtn"></div>${S.logging?`<p class="hint" style="margin-top:12px">확인 중…</p>`:""}<p class="err" aria-live="polite">${esc(S.lerr)}</p>`;
- if(s==="target"){
-  if(!S.team)return `<h2>평가할 팀원은 어느 팀인가요?</h2><p class="hint">팀을 고르면 팀원 목록이 나와요.</p>
+ if(s==="target"){const done=ls.get("pr_done",[]);
+  if(!S.tf)return `<h2>어떤 TF에서 함께했나요?</h2><p class="hint">TF를 고르면 함께한 사람 목록이 나와요. 찾는 사람이 없으면 '직접 고르기'를 눌러주세요.</p>
+  <div class="list">${TFS.map(t=>`<button class="row team" data-a="tf" data-v="${esc(t.n)}">${esc(t.n)}<em>${t.m.filter(m=>WHO[m]).length}명</em></button>`).join("")}<button class="row team" data-a="tf" data-v="__d">직접 고르기<em>팀에서 찾기</em></button></div>`;
+  if(S.tf!=="__d"){const t=TFS.find(x=>x.n===S.tf);
+   return `<h2>평가할 사람을 골라주세요</h2>
+  <div class="list"><button class="row team on" data-a="untf" aria-label="TF 다시 고르기">${esc(t.n)}<em>TF 바꾸기</em></button></div>
+  <p class="lbl">${esc(t.n)} 멤버</p>
+  <div class="list">${t.m.filter(m=>WHO[m]).map(m=>`<button class="row${S.target===m?" on":""}" data-a="member" data-v="${esc(m)}"><span>${esc(m)} <em>${esc(WHO[m].k)}</em></span>${done.includes(t.n+"|"+m)?'<span class="done-tag">작성함</span>':`<em>${esc(WHO[m].t)}</em>`}</button>`).join("")}</div>`}
+  if(!S.team)return `<h2>평가할 팀원은 어느 팀인가요?</h2>
+  <div class="list"><button class="row team on" data-a="untf" aria-label="TF로 다시 고르기">직접 고르기<em>TF로 돌아가기</em></button></div>
+  <p class="lbl">현재 액티브 멤버</p>
   <div class="list">${TEAMS.map(t=>`<button class="row team" data-a="team" data-v="${esc(t.n)}">${esc(t.n)}<em>${t.m.length}명</em></button>`).join("")}</div>`;
-  const t=TEAMS.find(x=>x.n===S.team),done=ls.get("pr_done",[]);
+  const t=TEAMS.find(x=>x.n===S.team);
   return `<h2>평가할 팀원을 골라주세요</h2>
   <div class="list"><button class="row team on" data-a="unteam" aria-label="팀 다시 고르기">${esc(t.n)}<em>팀 바꾸기</em></button></div>
   <p class="lbl">${esc(t.n)} 액티브 멤버</p>
@@ -394,8 +415,10 @@ async function submit(){
   S.sending=false;S.step=STEPS.indexOf("done");render()
  }catch(e){S.sending=false;S.err="저장하다가 문제가 생겼어요. 작성한 내용은 그대로 있으니 다시 제출해주세요.";render()}}
 main.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
- if(a==="team"){S.team=v;S.target=null;render()}
- else if(a==="unteam"){S.team=null;S.target=null;render()}
+ if(a==="tf"){S.tf=v;S.team=v==="__d"?null:v;S.target=null;render();scrollTo(0,0)}
+ else if(a==="untf"){S.tf=null;S.team=null;S.target=null;render();scrollTo(0,0)}
+ else if(a==="team"){S.team=v;S.target=null;render();scrollTo(0,0)}
+ else if(a==="unteam"){S.team=null;S.target=null;render();scrollTo(0,0)}
  else if(a==="member"){S.target=v;render();setTimeout(()=>go(1),220)}
  else if(a==="chip"){const arr=cur()==="kw"?S.kw:S.sk,i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else if(arr.length<3)arr.push(v);render()}
  else if(a==="add"){const inp=document.getElementById("addv"),t=inp.value.trim();if(!t)return;const kw=cur()==="kw",arr=kw?S.kw:S.sk,c=kw?S.ckw:S.csk,base=kw?KW:SK.map(x=>x[0]);
@@ -408,7 +431,7 @@ main.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;
  S[f]=e.target.value;
  syncNext()});
 foot.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
- if(a==="back"){if(cur()==="target"&&S.team&&!S.target){S.team=null;render()}else go(-1)}
+ if(a==="back"){if(cur()==="target"&&S.tf&&!S.target){if(S.tf==="__d"&&S.team)S.team=null;else{S.tf=null;S.team=null}render()}else go(-1)}
  else if(a==="next"){if(cur()==="hr")submit();else go(1)}
  else if(a==="again"){Object.assign(S,fresh(),{preview:false});S.step=STEPS.indexOf("target");render()}});
 render();
