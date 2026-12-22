@@ -347,13 +347,14 @@ function view(){const s=cur();
  if(s==="login")return S.user?`<h2>로그인했어요</h2><p class="hint">이 계정으로 설문을 제출해요.</p><p class="who2"><b>${esc(S.user)}</b> 계정</p><button class="linkbtn" data-a="logout">다른 계정으로 로그인</button>`
  :`<h2>구글 계정으로 로그인해주세요</h2><p class="hint">유어슈 계정(닉네임.urssu@gmail.com)으로 들어와요.</p>${inappBox()}<div id="gbtn" class="gbtn"></div>${S.logging?`<p class="hint" style="margin-top:12px">확인 중…</p>`:""}<p class="err" aria-live="polite">${esc(S.lerr)}</p>`;
  if(s==="target"){const done=ls.get("pr_done",[]);
-  if(!S.tf)return `<h2>어떤 TF에서 함께했나요?</h2><p class="hint">TF를 고르면 함께한 사람 목록이 나와요. 찾는 사람이 없으면 '직접 고르기'를 눌러주세요.</p>
-  <div class="list">${TFS.map(t=>`<button class="row team" data-a="tf" data-v="${esc(t.n)}">${esc(t.n)}<em>${t.m.filter(m=>WHO[m]).length}명</em></button>`).join("")}<button class="row team" data-a="tf" data-v="__d">직접 고르기<em>팀에서 찾기</em></button></div>`;
+  const myTF=TFS.filter(t=>t.m.includes(S.user));
+  if(!S.tf)return `<h2>어떤 TF에서 함께했나요?</h2><p class="hint">${myTF.length?"내가 참여한 TF만 보여요. 찾는 사람이 없으면 '직접 고르기'를 눌러주세요.":"참여한 TF가 없어요. '직접 고르기'로 팀에서 찾아주세요."}</p>
+  <div class="list">${myTF.map(t=>`<button class="row team" data-a="tf" data-v="${esc(t.n)}">${esc(t.n)}<em>${t.m.filter(m=>WHO[m]&&m!==S.user).length}명</em></button>`).join("")}<button class="row team" data-a="tf" data-v="__d">직접 고르기<em>팀에서 찾기</em></button></div>`;
   if(S.tf!=="__d"){const t=TFS.find(x=>x.n===S.tf);
    return `<h2>평가할 사람을 골라주세요</h2>
   <div class="list"><button class="row team on" data-a="untf" aria-label="TF 다시 고르기">${esc(t.n)}<em>TF 바꾸기</em></button></div>
   <p class="lbl">${esc(t.n)} 멤버</p>
-  <div class="list">${t.m.filter(m=>WHO[m]).map(m=>`<button class="row${S.target===m?" on":""}" data-a="member" data-v="${esc(m)}"><span>${esc(m)} <em>${esc(WHO[m].k)}</em></span>${done.includes(t.n+"|"+m)?'<span class="done-tag">작성함</span>':`<em>${esc(WHO[m].t)}</em>`}</button>`).join("")}</div>`}
+  <div class="list">${t.m.filter(m=>WHO[m]&&m!==S.user).map(m=>`<button class="row${S.target===m?" on":""}" data-a="member" data-v="${esc(m)}"><span>${esc(m)} <em>${esc(WHO[m].k)}</em></span>${done.includes(t.n+"|"+m)?'<span class="done-tag">작성함</span>':`<em>${esc(WHO[m].t)}</em>`}</button>`).join("")}</div>`}
   if(!S.team)return `<h2>평가할 팀원은 어느 팀인가요?</h2>
   <div class="list"><button class="row team on" data-a="untf" aria-label="TF로 다시 고르기">직접 고르기<em>TF로 돌아가기</em></button></div>
   <p class="lbl">현재 액티브 멤버</p>
