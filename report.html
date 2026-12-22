@@ -355,9 +355,9 @@ function report(nick){const a=agg(nick),p=people()[nick]||{n:nick,k:"",teams:[]}
  const qs=(arr,label)=>`<section class="sec"><h3>${label}</h3>${arr.length?`<div class="quotes">${arr.map(x=>`<div class="q">${esc(x)}</div>`).join("")}</div>`:`<p class="hint">아직 없어요.</p>`}</section>`;
  return `<div style="--pc:${c}">${R.me?`<div class="mebar" data-html2canvas-ignore><button class="back" data-out>← 로그아웃</button><button class="pdfbtn" data-pdf ${R.busy?"disabled":""}>${R.busy?"PDF 만드는 중…":"PDF 다운로드"}</button></div>`:`<button class="back" data-back>← 개인 리포트</button>`}
  <section class="hero"><div>${card(a.topKw,a.topSk,esc(nick),esc(t),"",(a.kw.find(([k])=>k!==a.topKw&&KW.includes(k))||[])[0])}</div><div><div class="kicker">${esc(R.term||"26-2")} YOURSSU PEER-REVIEW</div><div class="nick">${esc(nick)}</div><div class="kicker">${esc(p.teams.join(" · "))}${p.k?" · "+esc(p.k):""}</div>
- <p class="hint" style="margin-top:14px">동료 ${a.n}명이 고른 키워드로 만든 칭호예요.</p>
+ <p class="hint" style="margin-top:14px">동료들이 평가해준 내 모습이에요!</p>
  <div class="mini2">${a.kw.slice(0,3).concat(a.sk.slice(0,3)).map(([k])=>`<span>${esc(k)}</span>`).join("")}</div></div></section>
- <section class="sec cols"><div><h3>성격 키워드</h3>${bars(a.kw.slice(0,6),a.n,v=>v+"표")}</div><div><h3>특화업무</h3>${bars(a.sk.slice(0,6),a.n,v=>v+"표")}</div></section>
+ <section class="sec cols"><div><h3>성격 키워드</h3>${bars(a.kw.slice(0,6),a.n,v=>Math.round(v/a.n*100)+"%")}</div><div><h3>특화업무</h3>${bars(a.sk.slice(0,6),a.n,v=>Math.round(v/a.n*100)+"%")}</div></section>
  <section class="sec"><h3>유어슈 핵심가치</h3><div class="cvwrap"><div class="radar">${radar(a.cv,c)}</div>
  <div class="cvbars">${CV.map(([n,d],g)=>`<div><h4>${n} <span class="num" style="color:${c}">${f1(a.cv[g])}</span></h4><p class="hint">${d}</p>${bars(QL.slice(g*4,g*4+4).map((l,i)=>[l,a.sc[g*4+i]]),5,v=>f1(v)+" / 5")}</div>`).join("")}</div></div></section>
  ${qs(a.cont,"동료가 바라본 강점 · CONTINUE")}${qs(a.imp,"더 나은 성장을 위한 제언 · IMPROVE / START")}${qs(a.msg,"동료들이 전하는 한마디")}</div>`}
@@ -374,7 +374,12 @@ function draw(keep){const y=scrollY;
  if(R.me){rep.innerHTML=`<div class="rep" id="mine">${report(R.me)}</div>`;window.scrollTo(0,0);return}
  if(!R.live){rep.innerHTML=R.view==="login"?loginPage():termPage();if(R.view==="login"&&R.st!=="loading")gButton(document.getElementById("gbtn"),onCred);return}
  rep.innerHTML=`<div class="rep">${head()}${R.st==="loading"?`<p class="hint">응답 불러오는 중…</p>`:R.sel?report(R.sel):overview()}</div>`;window.scrollTo(0,keep?y:0)}
-rep.addEventListener("click",e=>{const m=e.target.closest("[data-m]");if(m){R.sel=m.dataset.m;draw()}if(e.target.closest("[data-back]")){R.sel=null;draw()}});
+rep.addEventListener("click",e=>{const m=e.target.closest("[data-m]");if(m){R.backY=window.scrollY;R.sel=m.dataset.m;try{history.pushState({sel:R.sel},"")}catch(x){}draw()}if(e.target.closest("[data-back]")){if(history.state&&history.state.sel)history.back();else{R.sel=null;draw()}}});
+window.addEventListener("popstate",e=>{const st=e.state||{v:"term"};
+ if(st.v==="term"||st.v==="login"){R.live=false;R.me=null;R.sel=null;R.recs=[];R.view=st.v;R.keyErr="";draw();window.scrollTo(0,0);return}
+ if(!R.live&&!R.me){const sv=gSaved();if(sv){enter(sv)}else{R.view="login";draw()}return}
+ if(!R.live)return;const v=st.sel||null;if(v===R.sel)return;R.sel=v;draw();if(!v&&R.backY){const y=R.backY;requestAnimationFrame(()=>window.scrollTo(0,y))}});
+try{history.scrollRestoration="manual"}catch(x){}
 rep.addEventListener("change",e=>{if(e.target.id==="tab"){R.tab=e.target.value;R.sel=null;try{localStorage.setItem("pr_tab",R.tab)}catch(x){}draw()}});
 rep.addEventListener("click",e=>{const f=e.target.closest("[data-flt]");if(f){R.flt=f.dataset.flt;draw(1);return}const w=e.target.closest("[data-who]");if(w){const same=R.who===w.dataset.who&&R.whoT===w.dataset.wt;R.who=same?null:w.dataset.who;R.whoT=same?null:w.dataset.wt;draw(1);return}const c=e.target.closest("[data-copy]");if(c){const t=missText(),ok=()=>{c.classList.add("done");c.title="복사됐어요";setTimeout(()=>{c.classList.remove("done");c.title="팀별로 복사"},1500)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(_){}ta.remove()})}});
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
@@ -397,15 +402,16 @@ const getKey=()=>R.key||"";
 function mapRows(h,rows){h=h.map(x=>String(x).trim());const ix=k=>h.indexOf(k);return rows.map(c=>({writer:c[ix("writer")]||"",team:c[ix("team")]||"",target:c[ix("target")]||"",keywords:(c[ix("keywords")]||"").split("|").filter(Boolean),skills:(c[ix("skills")]||"").split("|").filter(Boolean),scores:Q.map((_,i)=>+c[ix("s"+(i+1))]||0),continue:c[ix("continue")]||"",improve:c[ix("improve")]||"",message:c[ix("message")]||"",hrNote:c[ix("hrNote")]||""})).filter(r=>r.target)}
 async function loadLive(key){if(!key)return;R.st="loading";R.keyErr="";draw();
  try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&sess="+encodeURIComponent(key))).json();if(!j.ok)throw new Error(j.error||"x");
-  R.recs=mapRows(j.head||[],j.rows||[]);R.writers=j.writers||{};R.unknown=j.unknown||0;R.sample=false;R.live=true;const d=new Date();R.at=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");R.key=key}
+  R.recs=mapRows(j.head||[],j.rows||[]);R.writers=j.writers||{};R.unknown=j.unknown||0;R.sample=false;R.live=true;toApp();const d=new Date();R.at=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");R.key=key}
  catch(e){R.live=false;R.sample=false;R.recs=[];R.keyErr=String(e.message)==="sess"?"로그인이 만료됐어요. 다시 로그인해주세요.":"응답을 불러오지 못했어요. 잠시 뒤 다시 해주세요.";if(String(e.message)==="sess")gOut()}
  R.st="ok";draw()}
 function warn(m){const p=document.createElement("p");p.className="err";p.textContent=m;rep.querySelector(".rhead").after(p)}
 async function loadMe(sess){R.keyErr="";R.st="loading";draw();
  try{const j=await (await fetch(ENDPOINT+"?term="+encodeURIComponent(R.term)+"&sess="+encodeURIComponent(sess))).json();
-  if(!j.ok)throw new Error(j.error||"x");R.recs=mapRows(j.head||[],j.rows||[]);R.me=j.name}
+  if(!j.ok)throw new Error(j.error||"x");R.recs=mapRows(j.head||[],j.rows||[]);R.me=j.name;toApp()}
  catch(e){const m=String(e.message);R.keyErr=m==="sess"?"로그인이 만료됐어요. 다시 로그인해주세요.":"결과를 불러오지 못했어요. 잠시 뒤 다시 해주세요.";if(m==="sess")gOut()}
  R.st="ok";draw()}
+function toApp(){try{const st=history.state;if(st&&st.v==="app")return;if(st&&st.v==="login")history.replaceState({v:"app"},"");else history.pushState({v:"app"},"")}catch(x){}}
 function enter(j){R.sess=j.sess;if(j.admin)loadLive(j.sess);else loadMe(j.sess)}
 async function onCred(idt){R.st="loading";R.keyErr="";draw();
  try{const j=await gLogin(idt);R.st="ok";enter(j)}catch(e){R.st="ok";R.keyErr=gErr(String(e.message));draw()}}
@@ -426,13 +432,13 @@ async function savePdf(){if(R.busy)return;R.busy=true;draw();
  catch(e){console.error(e);alert("PDF를 만들지 못했어요. 잠시 뒤 다시 해주세요.")}
  R.busy=false;draw()}
 rep.addEventListener("click",e=>{const t=e.target;
- const tm=t.closest("[data-term]");if(tm){R.term=tm.dataset.term;try{localStorage.setItem("pr_term",R.term)}catch(x){}R.view="login";R.keyErr="";const sv=gSaved();if(sv)enter(sv);else draw();return}
+ const tm=t.closest("[data-term]");if(tm){R.term=tm.dataset.term;try{localStorage.setItem("pr_term",R.term)}catch(x){}R.view="login";R.keyErr="";try{history.pushState({v:"login"},"")}catch(x){}const sv=gSaved();if(sv)enter(sv);else draw();return}
  if(t.closest("[data-toterm]")){R.view="term";R.keyErr="";draw();return}
   if(t.closest("[data-exit]")){gOut();R.live=false;R.recs=[];R.sel=null;R.key="";R.sess=null;R.view="login";R.flt="all";draw();return}
  if(t.closest("[data-out]")){gOut();R.me=null;R.recs=[];R.sess=null;R.view="login";draw();return}
  if(t.closest("[data-pdf]"))savePdf()});
 R.sample=false;R.st="ok";
-{let t0="";try{t0=localStorage.getItem("pr_term")||""}catch(e){}const s0=gSaved();if(t0&&s0){R.term=t0;R.view="login";enter(s0)}else draw()}
+{try{if(!history.state)history.replaceState({v:"term"},"")}catch(x){}let t0="";try{t0=localStorage.getItem("pr_term")||""}catch(e){}const s0=gSaved();if(t0&&s0){R.term=t0;R.view="login";enter(s0)}else draw()}
 }
 </script>
 </body>
